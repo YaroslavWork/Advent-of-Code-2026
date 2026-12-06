@@ -33,10 +33,39 @@ def steps(sample: str, sequence: str = 'roygbv') -> int:
     return step_counter
 
 
+def rearrange_path(sample: str, sequence: str = 'roygbv') -> str:
+    old_path: list[str] = list(sample)
+    new_path: str = ""
+
+    while len(old_path) > 0:
+        now_letter = ''
+        if len(new_path) == 0:
+            now_letter = sequence[0]
+        else:
+            now_letter = new_path[-1]
+
+        best_index = 0
+        best_step = make_step(now_letter, old_path[0], sequence)
+        for i in range(1, len(old_path)):
+            current_step = make_step(now_letter, old_path[i], sequence)
+            if current_step > best_step:
+                best_index = i
+                best_step = current_step
+
+        new_path += old_path[best_index]
+        del old_path[best_index]
+
+    return new_path
+
+
 if __name__ == '__main__':
     path: str = ""
 
     with open('input.txt', 'r') as file:
         path = file.read().rstrip('\n')
 
-    print(f"Part 1: {steps(path)}")
+    output = steps(path)
+    print(f"Part 1: {output}")
+
+    output2 = steps(rearrange_path(path))
+    print(f"Part 2: {output2}")
